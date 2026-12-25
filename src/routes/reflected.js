@@ -24,6 +24,9 @@ router.get('/reflected', (req, res) => {
   const payload = `<script>alert('Reflected XSS')</script>`;
   const attackUrl = `/reflected?q=${encodeURIComponent(payload)}`;
 
+  // Link bẫy hacker gửi cho nạn nhân: payload nằm sẵn trong tham số q
+  const trapUrl = `http://${req.get('host')}${attackUrl}`;
+
   const modeTag = isSafe() ? '<span class="pill safe">AN TOÀN</span>' : '<span class="pill vuln">CÓ LỖ HỔNG</span>';
 
   const body = `
@@ -39,6 +42,17 @@ router.get('/reflected', (req, res) => {
     </form>
 
     ${resultHtml}
+  </div>
+
+  <div class="card">
+    <h2>📨 Tin nhắn hacker gửi nạn nhân</h2>
+    <p>Hacker không tự gõ payload, mà gửi cho nạn nhân một link chứa sẵn mã script:</p>
+    <div class="chat">
+      <div class="chat-from">VulnBank Khuyến Mãi <span class="danger">(hacker giả mạo)</span></div>
+      <div class="chat-msg">🎁 Chúc mừng! Bạn được tặng 500.000đ. Bấm để nhận ngay hôm nay:<br>
+        <a href="${escapeHtml(trapUrl)}" target="_blank" rel="noopener">👉 Nhận quà tại VulnBank</a>
+      </div>
+    </div>
   </div>
 
   <div class="card">
